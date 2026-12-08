@@ -53,7 +53,8 @@ final class PermissionsView: NSView {
     func startPolling() {
         pollTimer?.invalidate()
         pollTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
-            self?.refresh()
+            // The timer fires on the main run loop; hop to the main actor explicitly.
+            Task { @MainActor [weak self] in self?.refresh() }
         }
     }
 

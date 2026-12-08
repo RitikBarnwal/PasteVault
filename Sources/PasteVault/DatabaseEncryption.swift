@@ -61,17 +61,17 @@ final class DatabaseEncryption: @unchecked Sendable {
     }
 
     private func loadOrCreateKey() throws -> SymmetricKey {
-        switch keychainLoad() {
-        case .success(let data):
+        let (data, status) = keychainLoad()
+        if let data {
             return SymmetricKey(data: data)
-        case .failure(let status) where status == errSecItemNotFound:
-            let newKey = SymmetricKey(size: .bits256)
-            let raw = newKey.withUnsafeBytes { Data($0) }
-            try keychainAdd(raw)
-            return newKey
-        case .failure(let status):
+        }
+        guard status == errSecItemNotFound else {
             throw DatabaseEncryptionError.keychainReadFailed(status)
         }
+        let newKey = SymmetricKey(size: .bits256)
+        let raw = newKey.withUnsafeBytes { Data($0) }
+        try keychainAdd(raw)
+        return newKey
     }
 
     // MARK: - Encrypt / Decrypt
@@ -112,7 +112,8 @@ final class DatabaseEncryption: @unchecked Sendable {
 
     // MARK: - Keychain helpers
 
-    private func keychainLoad() -> Result<Data, OSStatus> {
+    /// Returns the stored key data, or nil plus the Keychain status on failure.
+    private func keychainLoad() -> (data: Data?, status: OSStatus) {
         let query: [CFString: Any] = [
             kSecClass:       kSecClassGenericPassword,
             kSecAttrService: Self.keychainService as CFString,
@@ -122,9 +123,9 @@ final class DatabaseEncryption: @unchecked Sendable {
         ]
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess else { return .failure(status) }
-        guard let data = result as? Data else { return .failure(errSecDecode) }
-        return .success(data)
+        guard status == errSecSuccess else { return (nil, status) }
+        guard let data = result as? Data else { return (nil, errSecDecode) }
+        return (data, errSecSuccess)
     }
 
     private func keychainAdd(_ data: Data) throws {
