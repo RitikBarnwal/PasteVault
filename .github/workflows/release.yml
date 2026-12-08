@@ -92,8 +92,11 @@ jobs:
       - name: Checksum
         id: dmg
         run: |
-          DMG="$(ls .build/PasteVault-*.dmg)"
-          shasum -a 256 "$DMG" | sed "s#.build/##" > "$DMG.sha256"
+          # Copy out of the hidden .build folder, which upload-artifact skips.
+          mkdir -p dist
+          cp .build/PasteVault-*.dmg dist/
+          DMG="$(ls dist/PasteVault-*.dmg)"
+          (cd dist && shasum -a 256 "$(basename "$DMG")" > "$(basename "$DMG").sha256")
           cat "$DMG.sha256"
           echo "path=$DMG" >> "$GITHUB_OUTPUT"
 
@@ -102,8 +105,8 @@ jobs:
         with:
           name: PasteVault-dmg
           path: |
-            .build/PasteVault-*.dmg
-            .build/PasteVault-*.dmg.sha256
+            dist/PasteVault-*.dmg
+            dist/PasteVault-*.dmg.sha256
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -111,8 +114,8 @@ jobs:
         with:
           name: PasteVault ${{ github.ref_name }}
           files: |
-            .build/PasteVault-*.dmg
-            .build/PasteVault-*.dmg.sha256
+            dist/PasteVault-*.dmg
+            dist/PasteVault-*.dmg.sha256
           body: |
             ## Install
             1. Download the **.dmg** file below and open it.
