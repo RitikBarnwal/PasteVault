@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>com.ritikbarnwal.pastevault</string>
+    <key>CFBundleName</key>
+    <string>PasteVault</string>
+    <key>CFBundleDisplayName</key>
+    <string>PasteVault</string>
+    <key>CFBundleExecutable</key>
+    <string>PasteVault</string>
+    <!-- Increment CFBundleVersion (integer) with every release for auto-update comparison. -->
+    <key>CFBundleVersion</key>
+    <string>2</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.1.0</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleSignature</key>
+    <string>????</string>
+    <key>CFBundleIconFile</key>
+    <string>PasteVault</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+
+    <!-- ── Usage Descriptions ── -->
+    <key>NSAccessibilityUsageDescription</key>
+    <string>PasteVault needs Accessibility access to detect focused text fields and to paste clipboard items at the cursor.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>PasteVault uses Apple Events to simulate paste actions.</string>
+    <!-- Required on macOS 10.15+ for CGEventTap (global hotkey). -->
+    <key>NSInputMonitoringUsageDescription</key>
+    <string>PasteVault monitors keyboard input to detect the global clipboard hotkey (Option+Command+V by default).</string>
+
+    <!-- PasteVault runs entirely on this Mac and makes no network connections. -->
+</dict>
+</plist>
+
