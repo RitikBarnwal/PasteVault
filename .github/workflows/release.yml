@@ -21,6 +21,8 @@ name: Release
 on:
   push:
     tags: ["v*"]
+    branches: [main]      # build check only; releases come from tags
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -68,8 +70,24 @@ jobs:
           security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
           rm "$RUNNER_TEMP/cert.p12"
 
+      - name: Compile
+        run: |
+          set -o pipefail
+          if ! swift build -c release --disable-sandbox 2>&1 | tee build.log; then
+            # Surface compiler errors as annotations on the run summary.
+            grep -E "(error|warning: .*will be an error)" build.log | sort -u | head -50 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
+
       - name: Build app and DMG
-        run: ./scripts/build_dmg.sh release
+        run: |
+          set -o pipefail
+          if ! ./scripts/build_dmg.sh release 2>&1 | tee dmg.log; then
+            tail -n 30 dmg.log | while IFS= read -r line; do echo "::error::${line}"; done
+            exit 1
+          fi
 
       - name: Checksum
         id: dmg
