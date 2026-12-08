@@ -68,13 +68,15 @@ hdiutil create \
 MOUNT_DIR=$(hdiutil attach "$DMG_STAGING" -noautoopen -nobrowse | grep -o '/Volumes/.*')
 echo "   Mounted at: $MOUNT_DIR"
 
-# Copy .app into the volume
-cp -r "$APP_DIR" "$MOUNT_DIR/"
+# Copy .app into the volume (ditto preserves the code signature and metadata)
+ditto "$APP_DIR" "$MOUNT_DIR/$(basename "$APP_DIR")"
 
 # Create /Applications symlink for drag-to-install
 ln -s /Applications "$MOUNT_DIR/Applications"
 
-# Optional: set the window layout with AppleScript (comment out if no Xcode GUI tools)
+# Optional: set the window layout with AppleScript. Skipped on CI (CI=true),
+# where Finder automation can hang waiting for a permission prompt.
+if [ -z "${CI:-}" ]; then
 osascript 2>/dev/null <<APPLESCRIPT || true
 tell application "Finder"
     tell disk "$VOLUME_NAME"
@@ -93,9 +95,14 @@ tell application "Finder"
     end tell
 end tell
 APPLESCRIPT
+fi
 
-# Unmount
-hdiutil detach "$MOUNT_DIR" -quiet
+# Unmount (retry: the volume can stay busy for a moment after copying)
+for attempt in 1 2 3 4 5; do
+    if hdiutil detach "$MOUNT_DIR" -quiet; then break; fi
+    if [ "$attempt" -eq 5 ]; then hdiutil detach "$MOUNT_DIR" -force; break; fi
+    sleep 2
+done
 
 # ── Step 4: Convert to compressed read-only DMG ───────────────────────────────
 echo ""

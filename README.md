@@ -4,6 +4,12 @@ Native macOS clipboard history utility built with Swift, AppKit, SQLite, Keychai
 
 The app bundle uses the clipboard icon from `Resources/PasteVault.icns`.
 
+## Download
+
+Get the latest `.dmg` from the [Releases page](https://github.com/RitikBarnwal/PasteVault/releases/latest), open it, and drag PasteVault into Applications. Builds are not notarized yet, so the first time you open it go to **System Settings → Privacy & Security** and click **Open Anyway**. Requires macOS 14 or later.
+
+To publish a new version, push a tag (for example `git tag v1.2.0 && git push origin v1.2.0`); the [Release workflow](.github/workflows/release.yml) builds the DMG on GitHub and attaches it to a new release.
+
 ## Build
 
 ```bash
